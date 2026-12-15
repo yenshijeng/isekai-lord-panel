@@ -1,0 +1,5 @@
+body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;background:#1c1712;color:#f3ead6;margin:0;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center}
+.card{background:#2b2118;border:1px solid #4a3826;border-radius:14px;padding:16px;margin:14px 0}
+.bar{height:8px;background:#171310;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#c24b6d}
+.bar.shake i{background:#e4577e}.muted{color:#b49f8a}.chip{background:#38271b;color:#f3ead6;border:1px solid #a83226;border-radius:999px;padding:6px 14px}
