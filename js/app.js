@@ -2,7 +2,7 @@ let state=FKState.initial();
 try{const saved=JSON.parse(localStorage.getItem("fangke-state-v1")||"null");if(saved&&saved.characters&&saved.visitors)state=saved;}catch(e){}
 function saveState(){try{localStorage.setItem("fangke-state-v1",JSON.stringify(state));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function avatar(name,size){var u=(window.FKImg&&FKImg.npc[name])||'';if(!u)return '';size=size||56;return `<img src="${u}" alt="" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:50%;vertical-align:middle" onerror="this.style.display='none'"> `;}
+function avatar(name,size){var u=(window.FKImg&&FKImg.npc[name])||'';size=size||42;var img=u?`<img src="${u}" alt="" onerror="this.remove()">`:'';return `<span class="ava" style="width:${size}px;height:${size}px">${esc(String(name||'?').slice(0,1))}${img}</span>`;}
 function sendToChat(tag,inst){if(window.parent===window){alert("目前不在聊天視窗內，無法送出。");return;}
 parent.postMessage({lt:1,t:"fill",send:true,text:FKBridge.buildMessage(tag,inst,FKEngine.summary(state))},"*");}
 function submitSetup(){
@@ -46,20 +46,21 @@ const dots="●".repeat(ap)+"○".repeat(3-ap);
 const used=state.actionsThisXun.length?("已用："+state.actionsThisXun.join("、")):"尚未行動";
 box.innerHTML=`<h2>${esc(state.setup.territory)}・領主 ${esc(state.setup.lord)}</h2>
 <p class="muted">第 ${d.year} 年 ${d.month} 月第 ${d.xun} 旬・${esc(state.setup.origin)}・${esc(state.setup.difficulty)}</p>
-<p>本旬行動點 ${dots}（${ap}/3）<span class="muted"> ${esc(used)}</span></p>
+<p>本旬行動點 <span class="dots">${dots}</span>（${ap}/3）<span class="muted"> ${esc(used)}</span></p>
 <p>${FKEngine.actionKinds.map(k=>`<button class="chip" onclick="doAction('${k}')"${ap<=0?" disabled":""}>${k}</button>`).join(" ")}</p>
 <p><button class="chip" onclick="advanceXun()">推進一旬</button>
 <button class="chip" onclick="resetGame()">重新開局</button></p>`;
 }}
 function render(){
 renderControls();
-document.getElementById("schedule").innerHTML=state.visitors.map(v=>`<p>${avatar(v.name,40)}${v.inXun>0?v.inXun+" 旬後":"已登門"}：${esc(v.name)} → ${esc(v.target)}</p>`).join("");
-document.getElementById("relations").innerHTML=state.characters.map(c=>`<p>${avatar(c.name)}${esc(c.name)} 心防 ${c.guard}・好感 ${c.favor==null?20:c.favor}・信賴 ${c.trust==null?20:c.trust}</p><div class="bar"><i style="width:${c.guard}%"></i></div><p class="muted">動搖 ${c.shake}</p><div class="bar shake"><i style="width:${c.shake}%"></i></div>`).join("");
-document.getElementById("targets").innerHTML=state.targets.map(t=>`<p>${avatar(t.name)}${esc(t.name)} 心防 ${t.guard}・警戒 ${t.alert}</p>`).join("");
-document.getElementById("stance").textContent=Object.entries(state.stance).map(([k,v])=>k+" "+v).join("、");
+document.getElementById("heroines").innerHTML=state.characters.map(c=>`<div class="heroine">${avatar(c.name,52)}<div>${esc(c.name)}</div><div class="muted">心防${c.guard}・動搖${c.shake}</div></div>`).join("");
+document.getElementById("schedule").innerHTML=state.visitors.map(v=>`<div class="row">${avatar(v.name,42)}<div class="row-main"><b>${esc(v.name)}</b><div class="muted">目標：${esc(v.target)}</div></div><span class="badge${v.inXun>0?"":" arrived"}">${v.inXun>0?v.inXun+" 旬後":"已登門"}</span></div>`).join("");
+document.getElementById("relations").innerHTML=state.characters.map(c=>`<div class="row">${avatar(c.name,42)}<div class="row-main"><b>${esc(c.name)}</b> <span class="muted">好感 ${c.favor==null?20:c.favor}・信賴 ${c.trust==null?20:c.trust}</span><div class="bar-label"><span>心防</span><span>${c.guard}</span></div><div class="bar"><i style="width:${c.guard}%"></i></div><div class="bar-label"><span>動搖</span><span>${c.shake}</span></div><div class="bar shake"><i style="width:${c.shake}%"></i></div></div></div>`).join("");
+document.getElementById("targets").innerHTML=state.targets.map(t=>`<div class="row">${avatar(t.name,42)}<div class="row-main"><b>${esc(t.name)}</b><div class="muted">心防 ${t.guard}・警戒 ${t.alert}</div></div></div>`).join("");
+document.getElementById("stance").textContent=Object.entries(state.stance).map(([k,v])=>k+" "+v).join("、")||"尚未記錄立場。";
 }
 function minPanel(){if(window.parent!==window)parent.postMessage({lt:1,t:"min"},"*");}
 function blockKey(text){let h=5381;const t=String(text||"");for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)+":"+t.length;}
 window.addEventListener("message",function(e){const d=e.data;if(!d||d.lt!==1)return;
-if(d.t==="events"){const evs=FKBridge.parse(d.text);if(evs){state.seenBlocks=state.seenBlocks||[];const k=blockKey(d.text);if(state.seenBlocks.indexOf(k)!==-1)return;state.seenBlocks.push(k);if(state.seenBlocks.length>500)state.seenBlocks=state.seenBlocks.slice(-500);const r=FKEngine.applyEvents(state,evs,d.body||"");saveState();alert("事件入帳 "+r.ok.length+" 條，拒收 "+r.rejected.length+" 條");render();}}});
+if(d.t==="events"){const evs=FKBridge.parse(d.text);if(evs){state.seenBlocks=state.seenBlocks||[];const k=blockKey(d.text);if(state.seenBlocks.indexOf(k)!==-1)return;state.seenBlocks.push(k);if(state.seenBlocks.length>500)state.seenBlocks=state.seenBlocks.slice(-500);const r=FKEngine.applyEvents(state,evs,d.body||"");saveState();render();}}});
 render();parent!==window&&parent.postMessage({lt:1,t:"ready"},"*");

@@ -1,9 +1,15 @@
-/* 專屬 loader：[[FK_PANEL]] 觸發，全屏 iframe + 懸浮鈕，fill 送出後收起，掃 fangke 事件 */
+/* 專屬 loader：[[FK_PANEL]] 觸發，右側停靠面板（桌面420px/手機全屏），聊天保持可見，浮動鈕切換，送出後自動收起，掃 fangke 事件 */
 (function(){if(window.FK)return;var PANEL='https://yenshijeng.github.io/isekai-lord-panel/';
+var style=document.createElement('style');
+style.textContent='#fk-root{position:fixed;z-index:9998;top:0;right:0;width:min(420px,100vw);height:100dvh;background:#1c1712;box-shadow:-12px 0 32px rgba(0,0,0,.45);transition:transform .28s ease}#fk-root.min{transform:translateX(105%)}#fk-root iframe{display:block;width:100%;height:100%;border:0}.fk-fab{position:fixed;z-index:9999;right:14px;bottom:110px;min-width:58px;height:58px;border-radius:29px;background:#2b2118;border:2px solid #c9a86a;color:#f3ead6;cursor:pointer;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.4)}@media(max-width:640px){#fk-root{width:100vw}}';
+document.head.appendChild(style);
 var root=document.createElement('div');root.id='fk-root';
-root.innerHTML='<style>#fk-root{position:fixed;z-index:9999;inset:0;background:#1c1712}#fk-root.min{inset:auto;right:10px;bottom:120px;background:none}#fk-root iframe{display:block;width:100%;height:100%;border:0}.fk-fab{min-width:58px;height:58px;border-radius:29px;background:#2b2118;border:2px solid #a83226;color:#f3ead6;cursor:pointer}</style><iframe src="'+PANEL+'"></iframe><button class="fk-fab" style="display:none">訪</button>';
-document.body.appendChild(root);var frame=root.querySelector('iframe'),fab=root.querySelector('.fk-fab');
-function setOpen(v){root.className=v?'':'min';frame.style.display=v?'block':'none';fab.style.display=v?'none':'block';}
+root.innerHTML='<iframe src="'+PANEL+'"></iframe>';
+document.body.appendChild(root);
+var fab=document.createElement('button');fab.className='fk-fab';fab.textContent='領地';fab.title='開關領地面板';fab.style.display='none';
+document.body.appendChild(fab);
+var frame=root.querySelector('iframe');
+function setOpen(v){root.className=v?'':'min';fab.style.display=v?'none':'block';fab.textContent='領地';}
 fab.onclick=function(){setOpen(true)};window.FK={setOpen:setOpen};
 window.addEventListener('message',function(e){var d=e.data;if(!d||d.lt!==1)return;
 if(d.t==='min')setOpen(false);
