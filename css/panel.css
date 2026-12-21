@@ -1,12 +1,12 @@
 
 *{box-sizing:border-box}
 body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;color:#f3ead6;margin:0;padding:14px;min-height:100dvh;background:#17120d}
-body::before{content:"";position:fixed;inset:0;background:url("../img/bg.webp") center/cover no-repeat;filter:brightness(.42) saturate(1.05);z-index:-2}
-body::after{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(20,14,9,.55),rgba(20,14,9,.88));z-index:-1}
+body::before{content:"";position:fixed;inset:0;background:url("../img/bg.webp") center/cover no-repeat;filter:brightness(.75) saturate(1.05);z-index:-2}
+body::after{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(20,14,9,.35),rgba(20,14,9,.65));z-index:-1}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 header h1{font-size:22px;margin:4px 0;letter-spacing:.08em;text-shadow:0 2px 8px #000}
 .sub{color:#e8d5ae;font-size:13px}
-.card{background:rgba(38,28,19,.82);backdrop-filter:blur(8px);border:1px solid rgba(201,168,106,.45);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card{background:rgba(38,28,19,.65);backdrop-filter:blur(8px);border:1px solid rgba(201,168,106,.45);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .card h2{font-size:16px;margin:0 0 10px;color:#f0d9a8}
 .heroines{display:flex;gap:8px;justify-content:space-between}
 .heroine{flex:1;text-align:center;font-size:11px;color:#e8d5ae}
